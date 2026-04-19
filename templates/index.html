@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthcare Symptom Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="container">
+    <h1>Healthcare Symptom Checker</h1>
+    <p class="subtitle">Enter your symptoms below to get possible conditions and next steps.</p>
+
+    <label for="symptoms">Describe your symptoms:</label>
+    <textarea id="symptoms" placeholder="e.g. headache, fever, sore throat..."></textarea>
+
+    <div class="chips">
+      <span class="chip" onclick="addChip('fever')">Fever</span>
+      <span class="chip" onclick="addChip('headache')">Headache</span>
+      <span class="chip" onclick="addChip('cough')">Cough</span>
+      <span class="chip" onclick="addChip('sore throat')">Sore throat</span>
+      <span class="chip" onclick="addChip('fatigue')">Fatigue</span>
+      <span class="chip" onclick="addChip('nausea')">Nausea</span>
+    </div>
+
+    <button id="checkBtn" onclick="checkSymptoms()">Check Symptoms</button>
+
+    <div id="error"></div>
+    <div id="result"></div>
+    <div class="disclaimer" id="disclaimer">
+      This is for informational purposes only and is not a medical diagnosis.
+      Please consult a doctor for proper medical advice.
+    </div>
+  </div>
+
+  <script>
+    function addChip(text) {
+      const ta = document.getElementById('symptoms');
+      ta.value = ta.value.trim() ? ta.value.trim() + ', ' + text : text;
+    }
+
+    async function checkSymptoms() {
+      const symptoms = document.getElementById('symptoms').value.trim();
+      const resultDiv = document.getElementById('result');
+      const errorDiv = document.getElementById('error');
+      const disclaimer = document.getElementById('disclaimer');
+      const btn = document.getElementById('checkBtn');
+
+      resultDiv.style.display = 'none';
+      errorDiv.style.display = 'none';
+      disclaimer.style.display = 'none';
+
+      if (!symptoms) {
+        errorDiv.textContent = 'Please enter your symptoms first.';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      try {
+        const res = await fetch('/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symptoms })
+        });
+        const data = await res.json();
+        resultDiv.textContent = data.result;
+        resultDiv.style.display = 'block';
+        disclaimer.style.display = 'block';
+      } catch (err) {
+        errorDiv.textContent = 'Something went wrong. Please try again.';
+        errorDiv.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Symptoms';
+      }
+    }
+  </script>
+
+</body>
+</html>
